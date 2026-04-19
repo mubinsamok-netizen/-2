@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: projects
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required)
+    //   - startDate: string (required)
+    //   - endDate: string (required)
+    //   - status: string (PLANNING, ACTIVE, ON_HOLD, COMPLETED)
+    //
+    // Collection: tasks
+    // Document ID: auto-generated
+    // Fields:
+    //   - projectId: string (required)
+    //   - taskName: string (required)
+    //   - startDate: string (required)
+    //   - endDate: string (required)
+    //
+    // ===============================================================
+
+    function isValidProject(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.startDate is string && data.endDate is string;
+    }
+
+    function isValidTask(data) {
+      return data.taskName is string && data.taskName.size() > 0 && data.taskName.size() < 200 &&
+             data.projectId is string &&
+             data.startDate is string && data.endDate is string;
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isValidProject(request.resource.data);
+      allow update: if isValidProject(request.resource.data);
+      allow delete: if true;
+    }
+
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow create: if isValidTask(request.resource.data);
+      allow update: if isValidTask(request.resource.data);
+      allow delete: if true;
+    }
+  }
+}
